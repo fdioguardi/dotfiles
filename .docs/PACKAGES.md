@@ -216,10 +216,6 @@ List of manually installed packages, and some information on how to set them up.
   fc-cache
   ```
 
-- **[xsecurelock](https://archlinux.org/packages/extra/x86_64/xsecurelock/)**
-
-  - [xss-lock](https://archlinux.org/packages/extra/x86_64/xss-lock/)
-
 ### Media
 
 - **[feh](https://archlinux.org/packages/extra/x86_64/feh/)**

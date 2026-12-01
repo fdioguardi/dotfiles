@@ -34,10 +34,9 @@ __clistart pulsemixer
 # Remove 'X' cursor
 xsetroot -cursor_name left_ptr &
 
-# Lock screen after 5 minutes of inactivity
+# Blank the screen after 5 minutes of inactivity
 xset s 300 10
 xset dpms 300 600 900
-xss-lock -n /usr/lib/xsecurelock/dimmer -l -- xsecurelock &
 
 # Don't blank while Firefox plays media
 pkill -f idle_inhibit.sh

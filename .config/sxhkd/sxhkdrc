@@ -38,7 +38,7 @@ alt + shift + s
 alt + Escape
 	pkill -USR1 -x sxhkd
 
-# lock screen and suspend
+# turn the screen off
 super + l
 	xset s activate dpms force suspend
 
