@@ -34,10 +34,6 @@ __clistart pulsemixer
 # Remove 'X' cursor
 xsetroot -cursor_name left_ptr &
 
-# Blank the screen after 5 minutes of inactivity
-xset s 300 10
-xset dpms 300 600 900
-
 # Don't blank while Firefox plays media
 pkill -f idle_inhibit.sh
 "$(dirname "$0")"/idle_inhibit.sh &
