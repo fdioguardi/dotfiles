@@ -34,6 +34,9 @@ __clistart pulsemixer
 # Remove 'X' cursor
 xsetroot -cursor_name left_ptr &
 
+# Tell logind when the screen saver starts, so IdleAction can suspend
+xss-lock --ignore-sleep -- true &
+
 # Don't blank while Firefox plays media
 pkill -f idle_inhibit.sh
 "$(dirname "$0")"/idle_inhibit.sh &
