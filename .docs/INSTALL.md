@@ -41,6 +41,9 @@ They can be installed by running [this script](./install-packages.sh):
 `"$HOME"/.docs/install-packages.sh`,
 which downloads an AUR helper and uses it to get everything else.
 
+A [meta-package](./package/README.md) does the same per machine
+(desktop, laptop or WSL), and also installs the system files.
+
 ## Colors
 
 The color scheme of kitty, zathura, eww, polybar and bspwm comes from
