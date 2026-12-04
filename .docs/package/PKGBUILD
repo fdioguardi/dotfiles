@@ -1,0 +1,185 @@
+# Maintainer: fdioguardi
+#
+# Meta-package for these dotfiles: it pulls in every package a machine needs
+# and installs the system files kept in ~/.config/system.
+# See README.md for how to use it.
+#
+#   PROFILE=desktop paru -Bi .     # or laptop, or wsl
+#
+# Without PROFILE it is detected: WSL, then laptop (has a battery), else desktop.
+
+_detect_profile() {
+  if grep -qi microsoft /proc/version 2> /dev/null; then
+    echo wsl
+  elif compgen -G '/sys/class/power_supply/BAT*' > /dev/null; then
+    echo laptop
+  else
+    echo desktop
+  fi
+}
+
+# ---------------------------------------------------------------------------
+# Packages. Names are the ones in ../PACKAGES.md (run ./check.sh to compare).
+# ---------------------------------------------------------------------------
+
+# Everything, WSL included: shell, development and command line tools
+_core=(
+  # Shell
+  dash zsh zsh-fast-syntax-highlighting
+  # Package management
+  base-devel git paru-bin informant reflector rsync topgrade downgrade wget
+  archlinux-contrib
+  # Development
+  claude-code jdk-openjdk jdk17-openjdk jdk8-openjdk rustup cargo-update
+  bun-bin typescript-language-server
+  # Containers
+  docker docker-compose kubectl
+  # Neovim, its language servers, linters and formatters
+  neovim xclip nodejs ripgrep fd tree-sitter-cli luarocks
+  bash-language-server jdtls lua-language-server pyright ruff rust-analyzer
+  taplo-cli codespell google-java-format jq markdownlint-cli prettier
+  shellcheck-bin shfmt stylua typos
+  # Files and utilities
+  fzf trash-cli zip unzip rar bc git-delta man-db man-pages tokei tree
+  htop ncdu
+  # Network
+  ngrok ssh-audit
+)
+
+# Desktop and laptop: everything with a screen, sound and hardware
+_workstation=(
+  # Boot, kernel and firmware
+  base linux linux-headers linux-firmware mkinitcpio-firmware intel-ucode
+  # Graphical environment
+  xorg-server xorg-xinit lightdm lightdm-mini-greeter numlockx accountsservice
+  bspwm-git sxhkd xorg-xrandr xorg-xsetroot polybar eww-git xorg-xinput xdotool
+  xkb-switch noto-fonts xss-lock dmenu
+  # Drivers shared by both
+  mesa
+  # Terminal and text
+  kitty libreoffice-still ttf-vista-fonts ttf-ms-fonts
+  # Audio and Bluetooth
+  pipewire pipewire-pulse wireplumber playerctl pulsemixer ncspot
+  bluez bluez-utils bluetui
+  # Chat
+  discord slack-desktop telegram-desktop
+  # Network
+  networkmanager firefox chromium
+  # Files
+  thunar xarchiver thunar-archive-plugin sshfs gvfs gvfs-smb
+  # Media
+  feh mpv yt-dlp mpv-mpris mpv-thumbfast-git mpv-modernz-git qbittorrent
+  stremio calibre catt mkchromecast-git zathura zathura-pdf-mupdf
+  # Utilities
+  maim simplescreenrecorder unclutter jetbrains-toolbox minikube
+  # Hardware monitoring
+  lm_sensors xsensors smartmontools
+)
+
+# Only the desktop (AMD graphics, LVM, games)
+_desktop=(
+  linux-lts lvm2
+  xf86-video-amdgpu vulkan-radeon lib32-mesa lib32-vulkan-radeon
+  steam
+)
+
+# Only the laptop (Intel graphics)
+_laptop=(
+  vulkan-intel
+)
+
+# Only WSL: nothing more, Windows already provides the rest
+_wsl=()
+
+# ---------------------------------------------------------------------------
+# System files, relative to ~/.config/system
+# ---------------------------------------------------------------------------
+
+_files_core=(
+  etc/pacman.d/hooks/dashupdate.hook
+  etc/pacman.d/hooks/mirrorupgrade.hook
+  etc/sudoers.d/50-users
+)
+
+_files_workstation=(
+  etc/vconsole.conf
+  etc/X11/xorg.conf.d/00-keyboard.conf
+  etc/X11/xorg.conf.d/10-monitor.conf
+  etc/lightdm/lightdm.conf.d/50-bspwm.conf
+  etc/systemd/logind.conf.d/idle.conf
+  etc/systemd/sleep.conf.d/idle.conf
+  etc/ssh/sshd_config.d/00-mfa.conf
+  etc/ssh/sshd_config.d/10-audit.conf
+)
+
+_files_desktop=(
+  etc/mkinitcpio.conf.d/watermelon.conf
+  boot/loader/loader.conf
+  boot/loader/entries/arch.conf
+  boot/loader/entries/arch-lts.conf
+)
+
+_files_laptop=(
+  etc/X11/xorg.conf.d/90-touchpad.conf
+)
+
+_files_wsl=(
+  etc/wsl.conf
+)
+
+# ---------------------------------------------------------------------------
+
+_profile=${PROFILE:-$(_detect_profile)}
+
+case $_profile in
+  desktop | laptop)
+    _depends=("${_core[@]}" "${_workstation[@]}")
+    _files=("${_files_core[@]}" "${_files_workstation[@]}")
+    ;;
+  wsl)
+    _depends=("${_core[@]}")
+    _files=("${_files_core[@]}")
+    ;;
+  *)
+    echo "PROFILE must be desktop, laptop or wsl, not '$_profile'" >&2
+    exit 1
+    ;;
+esac
+
+_extra_depends="_${_profile}[@]"
+_extra_files="_files_${_profile}[@]"
+_depends+=("${!_extra_depends}")
+_files+=("${!_extra_files}")
+
+pkgname=dotfiles-system
+pkgver=$(git --git-dir="$HOME/.local/share/dotfiles" rev-list --count HEAD 2> /dev/null || echo 1)
+pkgrel=1
+pkgdesc="Packages and system files for the dotfiles (profile: $_profile)"
+arch=(any)
+url="https://github.com/fdioguardi/dotfiles"
+license=(MIT)
+install=dotfiles-system.install
+
+# Each package once; makepkg refuses duplicates
+mapfile -t depends < <(printf '%s\n' "${_depends[@]}" | awk 'NF && !seen[$0]++')
+
+# Files under /etc that pacman should not overwrite if you edit them
+mapfile -t backup < <(printf '%s\n' "${_files[@]}" | grep '^etc/')
+
+package() {
+  local system=${SYSTEM_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/system}
+  local file mode
+
+  for file in "${_files[@]}"; do
+    if [[ ! -f $system/$file ]]; then
+      echo "Missing $system/$file" >&2
+      return 1
+    fi
+
+    # sudo refuses a sudoers file that isn't 0440
+    mode=644
+    [[ $file == etc/sudoers.d/* ]] && mode=440
+
+    install -Dm"$mode" "$system/$file" "$pkgdir/$file"
+  done
+}
