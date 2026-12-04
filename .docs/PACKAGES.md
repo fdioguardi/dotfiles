@@ -137,6 +137,8 @@ List of manually installed packages, and some information on how to set them up.
 
 - **[lib32-vulkan-radeon](https://archlinux.org/packages/multilib/x86_64/lib32-vulkan-radeon/)**
 
+<!-- Laptop only, so it isn't installed here: [vulkan-intel](https://archlinux.org/packages/extra/x86_64/vulkan-intel/) -->
+
 ### File Management
 
 - **[fzf](https://archlinux.org/packages/extra/x86_64/fzf/)**
