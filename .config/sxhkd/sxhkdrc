@@ -38,9 +38,9 @@ alt + shift + s
 alt + Escape
 	pkill -USR1 -x sxhkd
 
-# turn the screen off
+# suspend
 super + l
-	xset s activate dpms force suspend
+	systemctl suspend-then-hibernate
 
 #
 # adjust media
