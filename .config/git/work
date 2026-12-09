@@ -1,0 +1,11 @@
+#
+# Identity for the work repositories, loaded by ./config
+#
+
+[user]
+	email = felipe.dioguardi@colescba.org.ar
+	# The work GitLab (v11) can't verify SSH signatures, only GPG ones.
+	# Picked by email, so each machine can have its own key
+	signingkey = felipe.dioguardi@colescba.org.ar
+[gpg]
+	format = openpgp

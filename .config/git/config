@@ -1,7 +1,9 @@
 [user]
 	email = felipedioguardi@gmail.com
 	name = Felipe Dioguardi
-	signingkey = 190A167A9131CD1F129C07DDA1DD837CB54AF17C
+	# Signs with the SSH key, the same one used to push. Each machine has
+	# its own: add it to GitHub as a Signing Key too
+	signingkey = ~/.ssh/id_ed25519.pub
 [pull]
 	rebase = true
 [push]
@@ -27,6 +29,8 @@
 	prune = true
 [grep]
 	lineNumber = true
+[gpg]
+	format = ssh
 [commit]
 	gpgSign = true
 [tag]
@@ -50,3 +54,17 @@
 	diffFilter = delta --color-only
 [delta]
 	navigate = true
+# The work GitLab (gitlab.colescba.org.ar, later git.colescba.org.ar) uses
+# the work email and GPG. Last, so it overrides everything above
+[includeIf "hasconfig:remote.*.url:*@gitlab.colescba.org.ar:*/**"]
+	path = work
+[includeIf "hasconfig:remote.*.url:ssh://*gitlab.colescba.org.ar*/**"]
+	path = work
+[includeIf "hasconfig:remote.*.url:https://*gitlab.colescba.org.ar*/**"]
+	path = work
+[includeIf "hasconfig:remote.*.url:*@git.colescba.org.ar:*/**"]
+	path = work
+[includeIf "hasconfig:remote.*.url:ssh://*git.colescba.org.ar*/**"]
+	path = work
+[includeIf "hasconfig:remote.*.url:https://*git.colescba.org.ar*/**"]
+	path = work
