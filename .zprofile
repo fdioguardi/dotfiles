@@ -63,4 +63,4 @@ export XSECURELOCK_SHOW_USERNAME=0
 
 
 # Added by Toolbox App
-export PATH="$PATH:/home/felipe/.local/share/JetBrains/Toolbox/scripts"
+export PATH="$PATH:$XDG_DATA_HOME/JetBrains/Toolbox/scripts"
