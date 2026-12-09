@@ -58,7 +58,7 @@ packages you didn't want.
 | Intel graphics (`_laptop`) | no | yes | no |
 | systemd-boot entries and initramfs config | yes | no | no |
 | Touchpad options | no | yes | no |
-| `wsl.conf` (enables systemd) | no | no | yes |
+| `wsl.conf` (systemd, default user) | no | no | yes |
 
 Desktop and laptop share the `_workstation` list, so a change there reaches
 both. The profile only decides which lists are added on top of `_core`.
@@ -86,7 +86,7 @@ how to set each program up.
 | Language servers | `bash-language-server`, `jdtls`, `lua-language-server`, `pyright`, `ruff`, `rust-analyzer`, `taplo-cli` |
 | Linters and formatters | `codespell`, `google-java-format`, `jq`, `markdownlint-cli`, `prettier`, `shellcheck-bin`, `shfmt`, `stylua`, `typos` |
 | Files and utilities | `fzf`, `trash-cli`, `zip`, `unzip`, `rar`, `bc`, `git-delta`, `man-db`, `man-pages`, `tokei`, `tree`, `htop`, `ncdu` |
-| Network | `ngrok`, `ssh-audit` |
+| Network | `ngrok`, `openssh`, `ssh-audit` |
 
 Files: the two pacman hooks (`dashupdate.hook`, `mirrorupgrade.hook`) and
 `sudoers.d/50-users`.
@@ -139,7 +139,13 @@ Only `_core`, plus `/etc/wsl.conf`:
 ```ini
 [boot]
 systemd=true
+
+[user]
+default=fdioguardi
 ```
+
+The default user is the one WSL logs in as. Without it, installing the
+package would leave the distribution starting as root.
 
 Nothing that Windows already does: no desktop, no browser, no audio, no
 Bluetooth, no Spotify (`ncspot`), no Steam, no screen recorder.
