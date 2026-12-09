@@ -286,6 +286,10 @@ List of manually installed packages, and some information on how to set them up.
 
 - **[ngrok](https://aur.archlinux.org/packages/ngrok)**
 
+- **[OpenSSH](https://archlinux.org/packages/core/x86_64/openssh/)**
+
+  `ssh` and `ssh-keygen`, to reach GitHub and GitLab and to sign commits.
+
 - **[ssh-audit](https://archlinux.org/packages/extra/any/ssh-audit/)**
 
 ### Package management

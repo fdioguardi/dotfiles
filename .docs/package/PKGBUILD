@@ -43,7 +43,7 @@ _core=(
   fzf trash-cli zip unzip rar bc git-delta man-db man-pages tokei tree
   htop ncdu
   # Network
-  ngrok ssh-audit
+  ngrok openssh ssh-audit
 )
 
 # Desktop and laptop: everything with a screen, sound and hardware
